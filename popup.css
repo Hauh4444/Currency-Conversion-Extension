@@ -1,0 +1,60 @@
+/* popup.css */
+
+/* Reset */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+    width: 260px;
+    padding: 1.8rem 2rem;
+    color: #121212;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    user-select: none;
+    border-radius: 12px;
+}
+
+h3 {
+    margin: 0 0 1.25rem 0;
+    font-weight: 700;
+    font-size: 1.0rem;
+    letter-spacing: 0.05em;
+    color: #121212;
+    user-select: none;
+}
+
+button#toggleBtn {
+    all: unset;
+    width: 85%;
+    padding: 0.85rem 0;
+    border-radius: 30px;
+    font-weight: 600;
+    font-size: 1.15rem;
+    text-align: center;
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.3s ease;
+    color: #121212;
+    background: #4CAF50;
+    letter-spacing: 0.04em;
+}
+
+button#toggleBtn.enabled {
+    background: #FF7043;
+    color: #121212;
+}
+
+button#toggleBtn:hover {
+    filter: brightness(1.25);
+}
+
+button#toggleBtn:focus-visible {
+    outline: none;
+}
+
