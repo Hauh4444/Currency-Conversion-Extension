@@ -1,34 +1,25 @@
-const exchangeRates = {
-    "EUR": 1.10, "GBP": 1.27, "JPY": 0.0068, "CAD": 0.74,
-    "AUD": 0.67, "CHF": 1.09, "SEK": 0.094, "INR": 0.012,
-    "BRL": 0.20, "USD": 1.00
-};
-
+const exchangeRateAPIKey = "YOUR_API_KEY";
+let exchangeRates = {};
 const currencyPatterns = {
-    "€": "EUR", "£": "GBP", "¥": "JPY", "$": "USD",
-    "CAD": "CAD", "AUD": "AUD", "CHF": "CHF", "SEK": "SEK",
-    "₹": "INR", "R$": "BRL"
+    "€": "EUR", "£": "GBP", "¥": "JPY", "$": "USD", "CAD": "CAD",
+    "AUD": "AUD", "CHF": "CHF", "SEK": "SEK", "₹": "INR", "R$": "BRL"
 };
-
 let isEnabled = false;
 
 function convertToUSD(amount, fromCurrency) {
     const rate = exchangeRates[fromCurrency];
     if (!rate) return null;
     if (fromCurrency === "USD") return amount;
-    return (amount * rate / 100).toFixed(2);
+    return (amount / rate).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
 function isReactControlled(node) {
     let element = node.parentElement;
-
     while (element) {
-        if (element.hasAttribute("data-reactroot") || Object.keys(element.dataset).some(k => k.startsWith("react"))) {
-            return true;
-        }
+        if (element.hasAttribute("data-reactroot")) return true;
+        if (Object.keys(element.dataset).some(k => k.startsWith("react"))) return true;
         element = element.parentElement;
     }
-
     return false;
 }
 
@@ -36,14 +27,12 @@ function detectAndConvertCurrencies() {
     if (!isEnabled) return;
 
     const textNodes = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
-
     const nodesToUpdate = [];
     let node;
 
     while (node = textNodes.nextNode()) {
-        if (node.nodeValue.trim() === "" || node.parentElement.classList.contains("currency-conversion")) {
-            continue;
-        }
+        if (node.nodeValue.trim() === "") continue;
+        if (node.parentElement.classList.contains("currency-conversion")) continue;
 
         let text = node.nodeValue;
         let hasConversion = false;
@@ -60,9 +49,7 @@ function detectAndConvertCurrencies() {
             }
         }
 
-        if (hasConversion) {
-            nodesToUpdate.push(node);
-        }
+        if (hasConversion) nodesToUpdate.push(node);
     }
 
     nodesToUpdate.forEach(node => {
@@ -75,9 +62,7 @@ function detectAndConvertCurrencies() {
             text = text.replace(regexBefore, (match, _, amount) => {
                 const numAmount = parseFloat(amount.replace(/,/g, ""));
                 const usdAmount = convertToUSD(numAmount, code);
-                if (usdAmount && code !== "USD") {
-                    return `$${usdAmount}`;
-                }
+                if (usdAmount && code !== "USD") return `$${usdAmount}`;
                 return match;
             });
 
@@ -85,9 +70,7 @@ function detectAndConvertCurrencies() {
             text = text.replace(regexAfter, (match, amount, _) => {
                 const numAmount = parseFloat(amount.replace(/,/g, ""));
                 const usdAmount = convertToUSD(numAmount, code);
-                if (usdAmount && code !== "USD") {
-                    return `$${usdAmount}`;
-                }
+                if (usdAmount && code !== "USD") return `$${usdAmount}`;
                 return match;
             });
         }
@@ -108,7 +91,6 @@ function removeConversions() {
     const conversions = document.querySelectorAll(".currency-conversion");
     conversions.forEach(conv => {
         const original = conv.getAttribute("data-original-currency");
-
         if (original) {
             const textNode = document.createTextNode(original);
             conv.parentNode.replaceChild(textNode, conv);
@@ -118,19 +100,42 @@ function removeConversions() {
     });
 }
 
+/**
+ * @typedef { Object } ExchangeRateResponse
+ * @property { string } result
+ * @property { string } documentation
+ * @property { string } terms_of_use
+ * @property { string } time_last_update_utc
+ * @property { string } time_next_update_utc
+ * @property { string } base_code
+ * @property { Object.<string, number> } conversion_rates
+ */
+function fetchExchangeRates() {
+    return fetch(`https://v6.exchangerate-api.com/v6/${ exchangeRateAPIKey }/latest/USD`)
+        .then(response => response.json())
+        .then(data => exchangeRates = data.conversion_rates)
+        .catch(error => console.error(error))
+}
+
+function initializeExtension() {
+    chrome.storage.local.get(["enabled"], async (result) => {
+        isEnabled = result.enabled || false;
+        await fetchExchangeRates();
+        if (isEnabled) {
+            if (requestIdleCallback) requestIdleCallback(detectAndConvertCurrencies);
+            else setTimeout(detectAndConvertCurrencies, 100);
+        }
+    });
+}
+
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (message.action === "toggle") {
         isEnabled = !isEnabled;
-
         chrome.storage.local.set({enabled: isEnabled}, () => {
-            if (isEnabled) {
-                detectAndConvertCurrencies();
-            } else {
-                removeConversions();
-            }
+            if (isEnabled) detectAndConvertCurrencies();
+            else removeConversions();
             sendResponse({enabled: isEnabled});
         });
-
         return true;
     }
 });
@@ -143,14 +148,4 @@ if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", initializeExtension);
 } else {
     initializeExtension();
-}
-
-function initializeExtension() {
-    chrome.storage.local.get(["enabled"], (result) => {
-        isEnabled = result.enabled || false;
-
-        if (isEnabled) {
-            requestIdleCallback ? requestIdleCallback(detectAndConvertCurrencies) : setTimeout(detectAndConvertCurrencies, 100);
-        }
-    });
 }
