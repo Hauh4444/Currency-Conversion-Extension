@@ -3,14 +3,39 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Currency Converter</title>
+    <title>Smart Currency Converter</title>
     <link rel="stylesheet" href="popup.css" />
 </head>
 <body>
-<h3>Currency Converter</h3>
-<button id="toggleBtn" class="disabled" aria-pressed="false" aria-label="Enable currency converter">
-    Enable
-</button>
+<h3>💱 Smart Currency Converter</h3>
+
+<div class="form-group">
+    <label for="currency-select">Convert all currencies to:</label>
+    <select id="currency-select">
+        <option value="USD">🇺🇸 US Dollar (USD)</option>
+        <option value="EUR">🇪🇺 Euro (EUR)</option>
+        <option value="GBP">🇬🇧 British Pound (GBP)</option>
+        <option value="JPY">🇯🇵 Japanese Yen (JPY)</option>
+        <option value="CAD">🇨🇦 Canadian Dollar (CAD)</option>
+        <option value="AUD">🇦🇺 Australian Dollar (AUD)</option>
+        <option value="CHF">🇨🇭 Swiss Franc (CHF)</option>
+        <option value="SEK">🇸🇪 Swedish Krona (SEK)</option>
+        <option value="INR">🇮🇳 Indian Rupee (INR)</option>
+        <option value="BRL">🇧🇷 Brazilian Real (BRL)</option>
+        <option value="RUB">🇷🇺 Russian Ruble (RUB)</option>
+        <option value="KRW">🇰🇷 South Korean Won (KRW)</option>
+    </select>
+</div>
+
+<div class="info">
+    💡 This extension automatically detects and converts currency amounts on web pages. Converted amounts will be highlighted.
+</div>
+
+<div class="supported-currencies">
+    <strong>Supported currencies:</strong> €, £, ¥, $, CAD, AUD, CHF, SEK, ₹, R$, ₽, ₩
+</div>
+
+<!-- Status div will be created dynamically by JavaScript -->
 
 <script src="popup.js"></script>
 </body>
